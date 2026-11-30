@@ -12,7 +12,6 @@ Or migrate an existing token from another project:
 from __future__ import annotations
 
 import argparse
-import shutil
 import sys
 from pathlib import Path
 
@@ -37,8 +36,8 @@ def migrate_token(source: str):
         sys.exit(1)
 
     ensure_config_dir()
-    shutil.copy2(src, _TOKEN_PATH)
-    _TOKEN_PATH.chmod(0o600)
+    from google_workspace.auth import _write_private
+    _write_private(_TOKEN_PATH, src.read_text())
     print(f"Migrated token from {src} -> {_TOKEN_PATH}")
 
 
@@ -50,8 +49,8 @@ def migrate_credentials(source: str):
         sys.exit(1)
 
     ensure_config_dir()
-    shutil.copy2(src, _CREDENTIALS_PATH)
-    _CREDENTIALS_PATH.chmod(0o600)
+    from google_workspace.auth import _write_private
+    _write_private(_CREDENTIALS_PATH, src.read_text())
     print(f"Migrated credentials from {src} -> {_CREDENTIALS_PATH}")
 
 
@@ -100,8 +99,8 @@ def run_oauth_flow():
             )
             creds = flow.run_local_server(port=0)
 
-        _TOKEN_PATH.write_text(creds.to_json())
-        _TOKEN_PATH.chmod(0o600)
+        from google_workspace.auth import _write_private
+        _write_private(_TOKEN_PATH, creds.to_json())
         print(f"Token saved to {_TOKEN_PATH}")
 
     return creds
