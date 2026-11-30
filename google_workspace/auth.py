@@ -46,11 +46,15 @@ def _write_private(path: Path, content: str) -> None:
     """Write credential material so only the current user can access it."""
     path.parent.mkdir(parents=True, exist_ok=True)
     path.parent.chmod(0o700)
-    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
+    # Open without truncating first so an existing permissive token is
+    # private before its contents are replaced.
+    flags = os.O_WRONLY | os.O_CREAT
     if hasattr(os, "O_NOFOLLOW"):
         flags |= os.O_NOFOLLOW
     fd = os.open(path, flags, 0o600)
     try:
+        os.fchmod(fd, 0o600)
+        os.ftruncate(fd, 0)
         with os.fdopen(fd, "w") as handle:
             handle.write(content)
     except Exception:
@@ -59,7 +63,6 @@ def _write_private(path: Path, content: str) -> None:
         except OSError:
             pass
         raise
-    path.chmod(0o600)
 
 
 def get_credentials() -> Credentials:
