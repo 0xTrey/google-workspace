@@ -26,6 +26,7 @@ from google_workspace.auth import (
 
 def ensure_config_dir():
     _CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+    _CONFIG_DIR.chmod(0o700)
 
 
 def migrate_token(source: str):
@@ -37,6 +38,7 @@ def migrate_token(source: str):
 
     ensure_config_dir()
     shutil.copy2(src, _TOKEN_PATH)
+    _TOKEN_PATH.chmod(0o600)
     print(f"Migrated token from {src} -> {_TOKEN_PATH}")
 
 
@@ -49,6 +51,7 @@ def migrate_credentials(source: str):
 
     ensure_config_dir()
     shutil.copy2(src, _CREDENTIALS_PATH)
+    _CREDENTIALS_PATH.chmod(0o600)
     print(f"Migrated credentials from {src} -> {_CREDENTIALS_PATH}")
 
 
@@ -98,6 +101,7 @@ def run_oauth_flow():
             creds = flow.run_local_server(port=0)
 
         _TOKEN_PATH.write_text(creds.to_json())
+        _TOKEN_PATH.chmod(0o600)
         print(f"Token saved to {_TOKEN_PATH}")
 
     return creds

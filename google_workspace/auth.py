@@ -42,6 +42,14 @@ _CREDENTIALS_PATH = _CONFIG_DIR / "credentials.json"
 _cached_creds: Credentials | None = None
 
 
+def _write_private(path: Path, content: str) -> None:
+    """Write credential material so only the current user can access it."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.parent.chmod(0o700)
+    path.write_text(content)
+    path.chmod(0o600)
+
+
 def get_credentials() -> Credentials:
     """Load and refresh Google OAuth2 credentials.
 
@@ -70,7 +78,7 @@ def get_credentials() -> Credentials:
     if not creds.valid:
         if creds.expired and creds.refresh_token:
             creds.refresh(Request())
-            _TOKEN_PATH.write_text(creds.to_json())
+            _write_private(_TOKEN_PATH, creds.to_json())
         else:
             raise RuntimeError(
                 f"Token at {_TOKEN_PATH} is invalid and cannot be refreshed. "
